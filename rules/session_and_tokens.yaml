@@ -1,0 +1,37 @@
+- id: insecure-password-reset-token
+  category: session-and-tokens
+  cwe: CWE-640
+  severity: high
+  title: "Password reset tokens must be unguessable, expiring, and single-use"
+  intended_behavior: >
+    A password reset (or similar account-recovery) token must be generated
+    from a cryptographically secure random source (not derived
+    deterministically from public/guessable data like a username), must be
+    stored server-side bound to a specific user and an expiry time, and
+    must be invalidated after a single successful use. A token that can be
+    recomputed offline from public information, or that never expires, or
+    that can be reused, defeats the purpose of the reset flow.
+  violation_examples:
+    - "Token is a hash of the username (and/or a fixed/static salt) with no random secret component -- anyone who knows the username can derive it."
+    - "Token has no stored expiry and remains valid forever."
+    - "Token is not invalidated/deleted after it is used to reset the password, so it can be replayed."
+  safe_examples:
+    - "Token is generated via a CSPRNG (e.g. secrets.token_urlsafe), stored server-side with the target user id and an expiry timestamp, and deleted/invalidated immediately after a successful reset."
+
+- id: jwt-session-misuse
+  category: session-and-tokens
+  cwe: CWE-347
+  severity: high
+  title: "Session/JWT identity must be verified server-side, never trusted from the client"
+  intended_behavior: >
+    Any code that establishes "who the current user is" for an
+    authorization decision must derive that identity from a
+    server-verified session or a cryptographically-verified JWT signature
+    -- never from a client-controlled field such as a request header,
+    query parameter, or an unverified/decoded-only JWT payload (e.g.
+    accepting alg=none, or decoding without verifying the signature).
+  violation_examples:
+    - "Code decodes a JWT without verifying its signature (e.g. jwt.decode(..., verify=False) or manual base64 decode of the payload)."
+    - "User identity or role for an authorization decision is read from a client-supplied header/param instead of the verified session/token."
+  safe_examples:
+    - "Identity is derived from a signature-verified JWT or a server-side session store, and that verified identity (not a client-supplied field) drives every authorization decision."

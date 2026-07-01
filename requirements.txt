@@ -1,0 +1,5 @@
+Flask>=3.0
+PyYAML>=6.0
+requests>=2.31
+bandit>=1.7
+semgrep>=1.70

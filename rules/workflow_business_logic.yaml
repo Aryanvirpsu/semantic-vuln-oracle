@@ -1,0 +1,36 @@
+- id: mass-assignment-role-escalation
+  category: workflow-business-logic
+  cwe: CWE-915
+  severity: high
+  title: "User-editable updates must whitelist fields; privileged fields must never be client-settable"
+  intended_behavior: >
+    When a route updates a record (e.g. a user's own profile) from a
+    client-supplied JSON/form body, it must apply only an explicit
+    whitelist of fields the caller is allowed to change. Privileged
+    fields (role, permissions, is_admin, balance, price, etc.) must never
+    be settable through a generic/self-service update endpoint; changing
+    them must require a separate, properly-authorized code path.
+  violation_examples:
+    - "Code blindly applies the entire client-supplied dict/JSON body onto the record (e.g. user.update(request.json), setattr loop over all keys) with no field whitelist."
+    - "A privileged field like 'role' or 'is_admin' is reachable through the same update path as ordinary user-editable fields (e.g. 'bio', 'display_name')."
+  safe_examples:
+    - "The route filters the incoming update to a fixed set of allowed keys (e.g. {'bio', 'display_name'}) before applying it, and role/permission changes live behind a separate admin-authorized endpoint."
+
+- id: workflow-state-bypass
+  category: workflow-business-logic
+  cwe: CWE-841
+  severity: medium
+  title: "Multi-step workflows must enforce required state transitions in order"
+  intended_behavior: >
+    When a business process has required steps (e.g. payment must be
+    confirmed before an order ships, an email must be verified before
+    privileged actions are allowed), the code must check that the
+    resource is actually in the correct prior state before performing the
+    next step. Skipping straight to a later state, or performing an action
+    based on a client-supplied "I already did the previous step" flag
+    instead of a server-verified state field, is a workflow bypass.
+  violation_examples:
+    - "An action that should require a prior state (e.g. 'paid') is gated only by a client-supplied boolean/parameter instead of checking the resource's actual stored state."
+    - "No check of the resource's current state before transitioning it further along the workflow."
+  safe_examples:
+    - "The code reads the resource's server-stored state field and only proceeds if it matches the required prior state, updating the state itself server-side after the action succeeds."
